@@ -30,7 +30,21 @@ export function initializeDb() {
   const schema = fs.readFileSync(schemaPath, 'utf-8');
 
   db.exec(schema);
+
+  // Run migrations for existing databases
+  runMigrations(db);
+
   console.log('Database initialized successfully');
+}
+
+function runMigrations(db) {
+  // Add linkedin_url column to contacts if it doesn't exist
+  const columns = db.prepare("PRAGMA table_info(contacts)").all();
+  const hasLinkedin = columns.some(col => col.name === 'linkedin_url');
+  if (!hasLinkedin) {
+    db.exec('ALTER TABLE contacts ADD COLUMN linkedin_url TEXT');
+    console.log('Migration: Added linkedin_url column to contacts');
+  }
 }
 
 export function closeDb() {

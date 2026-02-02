@@ -16,6 +16,7 @@ CREATE TABLE IF NOT EXISTS contacts (
     name TEXT NOT NULL,
     email TEXT,
     role_title TEXT,
+    linkedin_url TEXT,
     FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE
 );
 

@@ -7,7 +7,7 @@ const router = Router();
 router.post('/projects/:projectId/contacts', (req, res) => {
   const db = getDb();
   const { projectId } = req.params;
-  const { name, email, role_title } = req.body;
+  const { name, email, role_title, linkedin_url } = req.body;
 
   if (!name) {
     return res.status(400).json({ error: { message: 'Name is required' } });
@@ -19,8 +19,8 @@ router.post('/projects/:projectId/contacts', (req, res) => {
   }
 
   const result = db.prepare(
-    'INSERT INTO contacts (project_id, name, email, role_title) VALUES (?, ?, ?, ?)'
-  ).run(projectId, name, email || null, role_title || null);
+    'INSERT INTO contacts (project_id, name, email, role_title, linkedin_url) VALUES (?, ?, ?, ?, ?)'
+  ).run(projectId, name, email || null, role_title || null, linkedin_url || null);
 
   const contact = db.prepare('SELECT * FROM contacts WHERE id = ?').get(result.lastInsertRowid);
 
@@ -31,7 +31,7 @@ router.post('/projects/:projectId/contacts', (req, res) => {
 router.put('/contacts/:id', (req, res) => {
   const db = getDb();
   const { id } = req.params;
-  const { name, email, role_title } = req.body;
+  const { name, email, role_title, linkedin_url } = req.body;
 
   const existing = db.prepare('SELECT * FROM contacts WHERE id = ?').get(id);
   if (!existing) {
@@ -55,6 +55,10 @@ router.put('/contacts/:id', (req, res) => {
   if (role_title !== undefined) {
     updates.push('role_title = ?');
     values.push(role_title || null);
+  }
+  if (linkedin_url !== undefined) {
+    updates.push('linkedin_url = ?');
+    values.push(linkedin_url || null);
   }
 
   if (updates.length === 0) {

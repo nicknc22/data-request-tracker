@@ -51,7 +51,7 @@ export function ProjectDetail() {
   const [showActivityModal, setShowActivityModal] = useState(null);
   const [activityEntry, setActivityEntry] = useState('');
   const [newItem, setNewItem] = useState({ description: '', wave: '1', due_date: '' });
-  const [newContact, setNewContact] = useState({ name: '', email: '', role_title: '' });
+  const [newContact, setNewContact] = useState({ name: '', email: '', role_title: '', linkedin_url: '' });
 
   const toggleExpand = (itemId) => {
     setExpandedItems(prev => {
@@ -113,7 +113,7 @@ export function ProjectDetail() {
     e.preventDefault();
     try {
       await addContact(newContact);
-      setNewContact({ name: '', email: '', role_title: '' });
+      setNewContact({ name: '', email: '', role_title: '', linkedin_url: '' });
       setShowAddContactModal(false);
     } catch (err) {
       alert('Failed to add contact: ' + err.message);
@@ -231,6 +231,16 @@ export function ProjectDetail() {
                     )}
                     {contact.email && (
                       <p className="text-xs text-gray-500">{contact.email}</p>
+                    )}
+                    {contact.linkedin_url && (
+                      <a
+                        href={contact.linkedin_url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-xs text-blue-600 hover:text-blue-800 flex items-center gap-1"
+                      >
+                        LinkedIn
+                      </a>
                     )}
                   </div>
                   <button
@@ -448,6 +458,13 @@ export function ProjectDetail() {
             label="Role/Title"
             value={newContact.role_title}
             onChange={(e) => setNewContact(prev => ({ ...prev, role_title: e.target.value }))}
+          />
+          <Input
+            label="LinkedIn Profile"
+            type="url"
+            value={newContact.linkedin_url}
+            onChange={(e) => setNewContact(prev => ({ ...prev, linkedin_url: e.target.value }))}
+            placeholder="https://linkedin.com/in/username"
           />
           <div className="flex gap-2 pt-2">
             <Button type="submit">Add Contact</Button>
